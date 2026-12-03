@@ -1,0 +1,1 @@
+{"nodes":[{"id":"a","type":"text","text":"Bloc de texte de la carte d'exemple","x":0,"y":0,"width":300,"height":120},{"id":"b","type":"file","file":"10_Projets/AELIOS/AELIOS.md","x":0,"y":200,"width":300,"height":120},{"id":"c","type":"file","file":"00_Inbox/Note brouillon inbox.md","x":400,"y":200,"width":300,"height":120}],"edges":[{"id":"e","fromNode":"a","toNode":"b"}]}

@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jackyzha0/quartz/v5.4.2/quartz/plugins/quartz-plugins.schema.json
+# Site « Centre de contrôle AELIOS » : TOUT le contenu est chiffré par mot de passe.
+# On part des réglages par défaut de Quartz et on n'écrit ici que les différences. Voir CLAUDE.md.
+extends: default
+configuration:
+  pageTitle: "AELIOS"
+  pageTitleSuffix: " · AELIOS"
+  enableSPA: true
+  enablePopovers: true
+  analytics: null # aucun pistage
+  locale: fr-FR
+  baseUrl: bgtmls.github.io/site-aelios
+  publishAssets: referenced
+  slugs:
+    stripDiacritics: true
+  contentIndex:
+    enableSiteMap: false
+    enableRSS: false
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    typography:
+      title: Space Grotesk
+      header: Space Grotesk
+      body: IBM Plex Sans
+      code: JetBrains Mono
+    colors:
+      lightMode:
+        light: "#f4f7fb"
+        lightgray: "#d9e2ee"
+        gray: "#5f6f85"
+        darkgray: "#1f2a3a"
+        dark: "#0d1726"
+        secondary: "#0b6e8a" # liens : bleu pétrole
+        tertiary: "#7a4fd6"
+        highlight: "rgba(11, 110, 138, 0.10)"
+        textHighlight: "#9fe8ff88"
+      darkMode:
+        light: "#0b1220" # bleu nuit
+        lightgray: "#1e2a3d"
+        gray: "#8796ad"
+        darkgray: "#d6deea"
+        dark: "#eef3fa"
+        secondary: "#45d3f0" # liens : cyan
+        tertiary: "#a98bff"
+        highlight: "rgba(69, 211, 240, 0.10)"
+        textHighlight: "#0e7490aa"
+plugins:
+  # Chiffrement de toutes les pages (mot de passe ajouté par scripts/prepare.py depuis le secret AELIOS_PASSWORD)
+  - source: "@quartz-community/encrypted-pages"
+    enabled: true
+    options:
+      unlistWhenEncrypted: true # titres, liens et étiquettes cachés tant que le mot de passe n'est pas saisi
+  # Modules qui pourraient afficher des informations hors de la zone chiffrée : désactivés
+  # Pages « dossier » : elles listaient le canvas en clair. Supprimées ; dans l'explorateur, toucher un dossier l'ouvre ou le ferme.
+  - source: "@quartz-community/folder-page"
+    enabled: false
+  - source: "@quartz-community/explorer"
+    options:
+      folderClickBehavior: collapse
+  - source: "@quartz-community/og-image" # images de partage avec le titre de la page
+    enabled: false
+  - source: "@quartz-community/note-properties" # panneau des propriétés
+    enabled: false
+  - source: "@quartz-community/tag-list"
+    enabled: false
+  - source: "@quartz-community/latex"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    options:
+      enableCheckbox: false
+  # Ces trois modules affichent le titre ou les intertitres HORS de la zone chiffrée : désactivés.
+  # Le vrai titre est remis en tête du contenu chiffré par scripts/prepare.py.
+  - source: "@quartz-community/breadcrumbs"
+    enabled: false
+  - source: "@quartz-community/article-title"
+    enabled: false
+  - source: "@quartz-community/table-of-contents"
+    enabled: false
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        Centre de contrôle: https://bgtmls.github.io/site-aelios/

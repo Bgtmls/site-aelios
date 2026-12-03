@@ -1,0 +1,38 @@
+# Test automatique : construit le site à partir de notes d'EXEMPLE inventées (tests/exemple), sans rien publier.
+# Le mot de passe ci-dessous est PUBLIC et ne sert qu'au test : ce n'est pas celui du vrai site.
+name: Tester la construction (notes d'exemple)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AELIOS_PASSWORD: exemple-test-public-non-secret
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Préparer les notes d'exemple
+        run: python3 scripts/prepare.py tests/exemple content "$RUNNER_TEMP/manifest.json"
+      - name: Construire et chiffrer avec Quartz
+        id: quartz
+        uses: quartz-community/action@v1
+        with:
+          quartz-version: 5.4.2
+          directory: content
+          upload-pages-artifact: false
+      - name: Finitions
+        run: |
+          python3 scripts/mask_titles.py "${{ steps.quartz.outputs.output }}"
+          for f in "${{ steps.quartz.outputs.output }}"/static/scripts/*.js; do node --check "$f"; done
+      - name: Garde-fou
+        run: python3 scripts/verify.py "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/manifest.json"
+      - name: Vérifier le résultat attendu
+        run: python3 tests/check_exemple.py "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/manifest.json" content

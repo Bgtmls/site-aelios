@@ -1,0 +1,99 @@
+# Construit le site AELIOS (protégé par mot de passe) à partir du coffre privé, puis le publie sur GitHub Pages.
+# Déclencheurs : toutes les 6 h, bouton manuel (Actions → « Construire et publier le site AELIOS » → Run workflow),
+# à chaque modification de ce dépôt, et à la demande du coffre après une synchronisation Fit (voir GUIDE-TOM.md).
+name: Construire et publier le site AELIOS
+
+on:
+  schedule:
+    - cron: "41 */6 * * *" # toutes les 6 heures (à h+41 min, heure UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer ce dépôt (réglages, thème, scripts)
+        uses: actions/checkout@v7
+
+      - name: Vérifier que les deux secrets existent
+        env:
+          COFFRE_TOKEN: ${{ secrets.COFFRE_TOKEN }}
+          AELIOS_PASSWORD: ${{ secrets.AELIOS_PASSWORD }}
+        run: |
+          ok=1
+          if [ -z "$COFFRE_TOKEN" ]; then
+            echo "::error title=Jeton manquant::Le secret COFFRE_TOKEN n'existe pas (ou est vide). Voir GUIDE-TOM.md, étape 2."; ok=0
+          fi
+          if [ ${#AELIOS_PASSWORD} -lt 12 ]; then
+            echo "::error title=Mot de passe manquant::Le secret AELIOS_PASSWORD est absent ou fait moins de 12 caractères. Voir GUIDE-TOM.md, étape 3."; ok=0
+          fi
+          [ "$ok" = 1 ]
+
+      - name: Récupérer UNIQUEMENT les dossiers AELIOS du coffre privé
+        uses: actions/checkout@v7
+        with:
+          repository: Bgtmls/coffre-etude-magie
+          token: ${{ secrets.COFFRE_TOKEN }}
+          path: coffre
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            10_Projets/AELIOS
+            90_Memoire
+            40_Archives
+            30_Ressources
+            99_Systeme
+
+      - name: Préparer, filtrer et marquer le contenu à chiffrer
+        env:
+          AELIOS_PASSWORD: ${{ secrets.AELIOS_PASSWORD }}
+        run: |
+          python3 scripts/prepare.py coffre content "$RUNNER_TEMP/manifest.json"
+          rm -rf coffre  # le reste du coffre n'est plus nécessaire
+
+      - name: Construire et chiffrer le site avec Quartz
+        id: quartz
+        uses: quartz-community/action@v1
+        with:
+          quartz-version: 5.4.2
+          directory: content
+          upload-pages-artifact: false
+
+      - name: Finitions (titres masqués, écran en français)
+        run: |
+          python3 scripts/mask_titles.py "${{ steps.quartz.outputs.output }}"
+          for f in "${{ steps.quartz.outputs.output }}"/static/scripts/*.js; do node --check "$f"; done
+
+      - name: Garde-fou (tout chiffré, aucun texte en clair, aucun mot de passe)
+        env:
+          AELIOS_PASSWORD: ${{ secrets.AELIOS_PASSWORD }}
+        run: |
+          python3 scripts/verify.py "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/manifest.json"
+          rm -rf content  # les notes en clair ne restent pas sur la machine
+
+      - name: Préparer la publication
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.quartz.outputs.output }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

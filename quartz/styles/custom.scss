@@ -1,0 +1,268 @@
+@use "./variables.scss" as *;
+
+// =====================================================================
+// Thème « centre de contrôle » — site AELIOS
+// Couleurs de base dans quartz.config.yaml. Ici : badges, tableau de bord, chronologie, écran de mot de passe.
+// Mobile d'abord.
+// =====================================================================
+
+:root {
+  --cc-radius: 12px;
+  --cc-panel: #ffffff;
+  --cc-glow: 0 1px 2px rgba(13, 23, 38, 0.06), 0 8px 24px rgba(13, 23, 38, 0.07);
+  --cc-accent: #0b6e8a;
+  // badges : fond / texte (mode clair)
+  --t-decision-bg: #fff1cc;
+  --t-decision-fg: #7a5200;
+  --t-progress-bg: #dbeafe;
+  --t-progress-fg: #1e4f9c;
+  --t-evidence-bg: #d9f5e5;
+  --t-evidence-fg: #146c3c;
+  --t-idea-bg: #ede4ff;
+  --t-idea-fg: #5a34b0;
+  --t-insight-bg: #fde2ef;
+  --t-insight-fg: #9b2160;
+  --t-question-bg: #ffe6d5;
+  --t-question-fg: #a2430c;
+  --t-observed-bg: #d4f3f3;
+  --t-observed-fg: #0f6363;
+  --t-closeout-bg: #e3e8f0;
+  --t-closeout-fg: #344256;
+  --t-reference-bg: #e0f2fe;
+  --t-reference-fg: #075985;
+  --t-audit-bg: #fde4e4;
+  --t-audit-fg: #9f1d1d;
+  --t-navigation-bg: #dff7fb;
+  --t-navigation-fg: #0b6e8a;
+  --t-autre-bg: #eceff4;
+  --t-autre-fg: #3d4757;
+}
+
+:root[saved-theme="dark"] {
+  --cc-panel: #111b2e;
+  --cc-glow: 0 0 0 1px rgba(69, 211, 240, 0.08), 0 8px 28px rgba(0, 0, 0, 0.45);
+  --cc-accent: #45d3f0;
+  --t-decision-bg: #3d2f08;
+  --t-decision-fg: #ffd56b;
+  --t-progress-bg: #142d55;
+  --t-progress-fg: #9cc3ff;
+  --t-evidence-bg: #0f3a25;
+  --t-evidence-fg: #8ee6b4;
+  --t-idea-bg: #2e2152;
+  --t-idea-fg: #cdb8ff;
+  --t-insight-bg: #45162f;
+  --t-insight-fg: #ffb0d4;
+  --t-question-bg: #47250f;
+  --t-question-fg: #ffbe8f;
+  --t-observed-bg: #0f3838;
+  --t-observed-fg: #8ee8e8;
+  --t-closeout-bg: #222c3c;
+  --t-closeout-fg: #c3cede;
+  --t-reference-bg: #0c3047;
+  --t-reference-fg: #9ad8ff;
+  --t-audit-bg: #461818;
+  --t-audit-fg: #ffadad;
+  --t-navigation-bg: #0b3540;
+  --t-navigation-fg: #8eebff;
+  --t-autre-bg: #1f2938;
+  --t-autre-fg: #d6deea;
+}
+
+body {
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+
+.page-title,
+.page-title a {
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--cc-accent) !important;
+}
+
+article h1 {
+  font-size: 1.85rem;
+  line-height: 1.2;
+  margin-top: 0.5rem;
+}
+
+article h2 {
+  font-size: 1.35rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--cc-accent);
+}
+
+article pre,
+article code {
+  overflow-wrap: anywhere;
+}
+
+article blockquote {
+  border-left: 3px solid var(--tertiary);
+  background: var(--highlight);
+  border-radius: 0 var(--cc-radius) var(--cc-radius) 0;
+  padding: 0.2rem 1rem;
+}
+
+// ---------------------------------------------------------------------
+// Badges
+// ---------------------------------------------------------------------
+
+.type-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.1em;
+  background: var(--t-autre-bg);
+  color: var(--t-autre-fg);
+}
+
+@each $t in decision, progress, evidence, idea, insight, question, observed, closeout, reference, audit, navigation {
+  .type-#{$t} {
+    background: var(--t-#{$t}-bg);
+    color: var(--t-#{$t}-fg);
+  }
+}
+
+.type-projet,
+.type-date {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--lightgray);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+// ---------------------------------------------------------------------
+// Centre de contrôle (accueil)
+// ---------------------------------------------------------------------
+
+.stat-head p {
+  margin: 0 0 0.6rem;
+  color: var(--gray);
+
+  strong {
+    color: var(--dark);
+  }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 560px) {
+  .stat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--cc-radius);
+  box-shadow: var(--cc-glow);
+}
+
+.stat-num {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+// ---------------------------------------------------------------------
+// Chronologie et décisions
+// ---------------------------------------------------------------------
+
+.timeline {
+  ul {
+    border-left: 2px solid var(--lightgray);
+    padding-left: 1.1rem;
+    margin-left: 0.3rem;
+  }
+
+  li {
+    position: relative;
+    list-style: none;
+    margin-bottom: 0.9rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.47rem;
+      top: 0.55rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--cc-accent);
+      box-shadow: 0 0 0 3px var(--light);
+    }
+  }
+}
+
+.entry-summary {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+.entry-meta {
+  margin: -0.4rem 0 0.4rem;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+// ---------------------------------------------------------------------
+// Écran de mot de passe (module encrypted-pages)
+// ---------------------------------------------------------------------
+
+.encrypted-page {
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--cc-radius);
+    border: 1px solid var(--lightgray);
+    background: var(--cc-panel);
+    color: var(--dark);
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+
+  button {
+    min-height: 48px;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--cc-radius);
+    border: none;
+    background: var(--cc-accent);
+    color: var(--light);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+}
