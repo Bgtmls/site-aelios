@@ -11,6 +11,7 @@ Conventions pour les sessions qui travaillent sur ce dépôt. À lire avant tout
 - Site publié : https://bgtmls.github.io/site-aelios/ — **chaque page est chiffrée** (AES-256-GCM) avec le mot de passe
   du secret `AELIOS_PASSWORD`. Sans lui, on ne voit qu'un écran « Contenu protégé ».
 - Projet voisin, même principe sans chiffrement : `Bgtmls/site-etude-magie`.
+  **Ne jamais le modifier (code, réglages, secrets, robot `mettre-a-jour-le-site.yml` du coffre) sans l'accord explicite de Tom.**
 
 ## Ce qui est publié (chiffré) — `SOURCES` dans scripts/prepare.py
 | Dossier du coffre | Section du site |
