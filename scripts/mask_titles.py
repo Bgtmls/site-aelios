@@ -6,6 +6,10 @@
    Le vrai titre reste lisible APRÈS saisie du mot de passe (il est dans le contenu chiffré).
 2. Traduit en français l'écran de mot de passe du module encrypted-pages (textes écrits en dur en anglais).
 
+3. Isole la mémoire du module encrypted-pages : ses clés sessionStorage reçoivent le suffixe
+   « :site-aelios ». Sans cela, les sites protégés hébergés sur bgtmls.github.io (Grimoire, Luna,
+   AELIOS) partagent la même mémoire d'onglet et s'injectent mutuellement des pages → erreurs 404.
+
 Usage : python3 scripts/mask_titles.py <dossier du site construit>
 """
 import re
@@ -51,3 +55,23 @@ if translated == 0:
     print("ATTENTION : écran de mot de passe non traduit (le module a peut-être changé).")
 else:
     print(f"Écran de mot de passe traduit en français ({translated} fichier(s)).")
+
+# Mémoire propre à ce site (voir point 3 plus haut). Les clés d'origine restent au site Grimoire.
+STORAGE = {
+    '"encrypted-pages-passwords"': '"encrypted-pages-passwords:site-aelios"',
+    '"encrypted-pages:decryptedShadowEntries"': '"encrypted-pages:decryptedShadowEntries:site-aelios"',
+}
+isolated = 0
+for f in site.rglob("*.js"):
+    text = f.read_text(encoding="utf-8", errors="replace")
+    new = text
+    for old, mine in STORAGE.items():
+        new = new.replace(old, mine)
+    if new != text:
+        f.write_text(new, encoding="utf-8")
+    if all(mine in new for mine in STORAGE.values()):
+        isolated += 1
+if any("data-encrypted=" in p.read_text(encoding="utf-8") for p in site.rglob("*.html")) and not isolated:
+    sys.exit("ERREUR : clés de mémoire du module encrypted-pages introuvables (module modifié ?). "
+             "Sans isolement, les sites protégés se mélangent (erreurs 404).")
+print(f"Mémoire du module de mot de passe isolée pour ce site ({isolated} fichier(s)).")

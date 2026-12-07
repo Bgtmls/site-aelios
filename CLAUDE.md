@@ -84,3 +84,8 @@ Résumé des décisions : bloc `SUMMARY`. Notes « état actuel » : nom contena
 2. Tout nouveau module Quartz : vérifier qu'il n'écrit pas de texte de note hors de la zone chiffrée (le garde-fou le dira).
 3. Tester : `AELIOS_PASSWORD=<mot de test> BUILD_DIR=<dossier hors dépôt> scripts/build-local.sh <Quartz 5.4.2 après npm ci> <racine du coffre>`
    → garde-fou ✅, puis navigateur à 390 px (clair/sombre) : verrou, mauvais mot de passe refusé, déverrouillage, navigation.
+
+## Plusieurs sites protégés sur bgtmls.github.io
+Les sites Grimoire, Luna et AELIOS partagent la même adresse de base, donc la même mémoire d’onglet du navigateur.
+Le script de finitions renomme les clés `sessionStorage` du module encrypted-pages avec le suffixe `:site-aelios`
+(sinon un site affiche les pages de l’autre → erreurs 404). Le test vérifie ce suffixe : ne pas le retirer.

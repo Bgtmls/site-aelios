@@ -46,6 +46,9 @@ if "perroquet turquoise" in all_text:
     errors.append("Phrase témoin lisible en clair dans le site")
 if "Saisis le mot de passe" not in all_text or "This page is encrypted" in all_text:
     errors.append("Écran de mot de passe non traduit")
+if ('"encrypted-pages:decryptedShadowEntries:site-aelios"' not in all_text
+        or '"encrypted-pages:decryptedShadowEntries"' in all_text):
+    errors.append("Mémoire du module de mot de passe partagée avec les autres sites (risque d'erreurs 404)")
 enc = sum(1 for p in site.rglob("*.html") if "data-encrypted=" in p.read_text(encoding="utf-8", errors="replace"))
 if enc < 11:
     errors.append(f"{enc} pages chiffrées au lieu d'au moins 11")
